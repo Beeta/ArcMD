@@ -151,6 +151,7 @@ func (a *App) clearAndHideExternal() {
 	if active := a.state.ActiveSpace(); active != nil && active.IsExternal() {
 		a.suspendSplit()
 	}
+	a.closeExternalFolder()
 	a.dismissPreview()
 	a.releasePDFHandles(sp, "")
 	rels := make([]string, 0, len(sp.ExternalFiles))

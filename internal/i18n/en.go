@@ -2,6 +2,15 @@ package i18n
 
 // en translates the interface's messages into English, by their Chinese.
 var en = map[string]string{
+	"打开外部 Markdown 时显示同目录文档":                     "Show nearby Markdown files when opening external Markdown",
+	"只列出同一文件夹中的 Markdown，不含子文件夹。仅打开过的文件会记入外部空间。": "List Markdown files in the same folder, excluding subfolders. Only opened files are added to External Space.",
+	"打开外部 Markdown 时仅显示外部空间":                     "Show only External Space when opening external Markdown",
+	"返回外部空间":       "Back to External Space",
+	"同目录 Markdown": "Markdown in this folder",
+	"正在读取同目录文档…":   "Listing Markdown files…",
+	"未找到可显示的同目录文档": "No visible Markdown files in this folder",
+	"无法读取同目录文档":    "Cannot list files in this folder",
+
 	"字体将从 ArcMD 字体库移除，重新启动后完整卸载。": "Remove the font from ArcMD's library; restart to fully unload it.",
 	"PDF 字体读取失败，将使用默认字体。%v":       "Could not load PDF fonts; using default fonts. %v",
 	"代码字体预览":    "Code font preview",
