@@ -84,6 +84,10 @@ type Prefs struct {
 	// "lf" (always \n), or "crlf" (always \r\n).
 	LineEnding string `json:"lineEnding,omitempty"`
 	NoAutoPair bool   `json:"noAutoPair,omitempty"`
+
+	// ExternalMarkdownSiblings enables a transient list beside external documents.
+	ExternalMarkdownSiblings bool `json:"externalMarkdownSiblings,omitempty"`
+
 	// NoDefaultTitle starts newly created blank documents with an empty
 	// paragraph instead of a default H1 page title.
 	NoDefaultTitle bool `json:"noDefaultTitle,omitempty"`

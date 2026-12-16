@@ -4,6 +4,15 @@ package i18n
 // written in Taiwan, by their Simplified Chinese. A message missing
 // here shows in Simplified Chinese.
 var zhHant = map[string]string{
+	"打开外部 Markdown 时显示同目录文档":                     "開啟外部 Markdown 時顯示同資料夾文件",
+	"只列出同一文件夹中的 Markdown，不含子文件夹。仅打开过的文件会记入外部空间。": "只列出同一資料夾中的 Markdown，不含子資料夾。僅開啟過的檔案會記入外部空間。",
+	"打开外部 Markdown 时仅显示外部空间":                     "開啟外部 Markdown 時僅顯示外部空間",
+	"返回外部空间":       "返回外部空間",
+	"同目录 Markdown": "同資料夾 Markdown",
+	"正在读取同目录文档…":   "正在讀取同資料夾文件…",
+	"未找到可显示的同目录文档": "找不到可顯示的同資料夾文件",
+	"无法读取同目录文档":    "無法讀取同資料夾文件",
+
 	"字体将从 ArcMD 字体库移除，重新启动后完整卸载。": "字型將從 ArcMD 字型庫移除，重新啟動後完整卸載。",
 	"PDF 字体读取失败，将使用默认字体。%v":       "PDF 字型讀取失敗，將使用預設字型。%v",
 	"代码字体预览":    "程式碼字型預覽",

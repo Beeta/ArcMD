@@ -294,6 +294,17 @@ func (a *App) actions() []action {
 	}
 	cmd(i18n.T("新建空间…"), "", a.newSpaceForm)
 	cmd(i18n.T("打开文件夹作为空间…"), "", a.openFolderAsSpace)
+	if a.visibleExternalFolder(active) != nil {
+		cmd(i18n.T("返回外部空间"), "", a.closeExternalFolder)
+	}
+	label := "打开外部 Markdown 时显示同目录文档"
+	if a.prefs.ExternalMarkdownSiblings {
+		label = "打开外部 Markdown 时仅显示外部空间"
+	}
+	cmd(i18n.T(label), "", func() {
+		a.prefs.ExternalMarkdownSiblings = !a.prefs.ExternalMarkdownSiblings
+		a.applyExternalFolderPreference()
+	})
 	if a.canPullCloudSpaces() {
 		cmd(i18n.T("从云端拉取空间…"), "", a.openCloudSyncPull)
 	}

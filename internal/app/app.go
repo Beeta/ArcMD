@@ -127,6 +127,7 @@ type App struct {
 	hideAfterFullScreen bool
 	store               *space.Store
 	state               *space.State
+	externalFolder      *externalFolderView
 	plugins             *plugin.Manager
 	pluginsUI           pluginState
 

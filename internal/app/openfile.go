@@ -54,7 +54,15 @@ func (a *App) openSystemFile(file string, shown ...func(*document)) bool {
 		}
 		a.saveState()
 	}
-	return a.showSystemDocument(target, rel, shown...)
+	if !a.showSystemDocument(target, rel, shown...) {
+		return false
+	}
+	if a.prefs.ExternalMarkdownSiblings && target.IsExternal() && vault.IsMarkdown(full) {
+		a.showExternalFolder(filepath.Dir(full))
+	} else {
+		a.closeExternalFolder()
+	}
+	return true
 }
 
 // folderSpaceForFile locates a canonical file in the deepest folder space.

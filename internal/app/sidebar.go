@@ -675,6 +675,7 @@ func (a *App) spaceColumn(sp *space.Space, isLive func() bool, header, favShown 
 		return a.columnTheme(c, sp)
 	}
 	type treeState struct {
+		folder                       string
 		revision                     uint64
 		treeEpoch                    uint64
 		doc                          *document
@@ -710,6 +711,11 @@ func (a *App) spaceColumn(sp *space.Space, isLive func() bool, header, favShown 
 			}
 			ui.DynamicOn(func() treeState {
 				a.watchModel()
+				if sp.IsExternal() && isLive() {
+					if folder := a.visibleExternalFolder(sp); folder != nil {
+						return treeState{folder: folder.dir}
+					}
+				}
 				nodes, _ := a.treeOf(sp)
 				pins := pinnedNodes(sp, nodes)
 				virt := a.countVisibleSidebarRows(sp, pins, nodes, sidebarVirtualThreshold) > sidebarVirtualThreshold
@@ -718,10 +724,14 @@ func (a *App) spaceColumn(sp *space.Space, isLive func() bool, header, favShown 
 				}
 				lk := a.columnLook(sp)
 				return treeState{
-					a.sidebarRevision, a.treeEpoch, a.doc, a.renaming, sp.Name, a.sidebarDensity(), a.picksFingerprint(), isLive(), a.spaceForm.open,
+					"", a.sidebarRevision, a.treeEpoch, a.doc, a.renaming, sp.Name, a.sidebarDensity(), a.picksFingerprint(), isLive(), a.spaceForm.open,
 					lk.Dark, int(lk.darkness*100 + 0.5), true,
 				}
 			}, func(ts treeState) {
+				if ts.folder != "" {
+					a.externalFolderSidebar(sp, ts.folder)
+					return
+				}
 				if !ts.virtualized {
 					a.spaceColumnPersistent(sp, ts.live, pinHeight, pinMeasured)
 					return
