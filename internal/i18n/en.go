@@ -2,9 +2,10 @@ package i18n
 
 // en translates the interface's messages into English, by their Chinese.
 var en = map[string]string{
-	"打开外部 Markdown 时显示同目录文档":                     "Show nearby Markdown files when opening external Markdown",
-	"只列出同一文件夹中的 Markdown，不含子文件夹。仅打开过的文件会记入外部空间。": "List Markdown files in the same folder, excluding subfolders. Only opened files are added to External Space.",
-	"打开外部 Markdown 时仅显示外部空间":                     "Show only External Space when opening external Markdown",
+	"打开外部 Markdown 时显示同目录文档":                    "Show nearby Markdown files when opening external Markdown",
+	"列出所在文件夹及所有子文件夹中的 Markdown。仅打开过的文件会记入外部空间。": "List Markdown files in this folder and all subfolders. Only opened files are added to External Space.",
+	"打开外部 Markdown 时仅显示外部空间":                    "Show only External Space when opening external Markdown",
+	"返回临时目录":       "Back to Temporary Folder",
 	"返回外部空间":       "Back to External Space",
 	"同目录 Markdown": "Markdown in this folder",
 	"正在读取同目录文档…":   "Listing Markdown files…",

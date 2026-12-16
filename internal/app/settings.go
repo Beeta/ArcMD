@@ -731,7 +731,7 @@ func (a *App) settingsGeneral(pal settingsLook) {
 	settingsCallout(pal, "space-theme-hint", iconPalette, i18n.T("颜色、外观与图标按空间设置：在侧边栏的空间名称上右键，选择要修改的属性。"))
 
 	settingsSection(pal, i18n.T("写作"), "")
-	settingsToggleRow(pal, "external-markdown-siblings", i18n.T("打开外部 Markdown 时显示同目录文档"), i18n.T("只列出同一文件夹中的 Markdown，不含子文件夹。仅打开过的文件会记入外部空间。"), &a.prefs.ExternalMarkdownSiblings, a.applyExternalFolderPreference)
+	settingsToggleRow(pal, "external-markdown-siblings", i18n.T("打开外部 Markdown 时显示同目录文档"), i18n.T("列出所在文件夹及所有子文件夹中的 Markdown。仅打开过的文件会记入外部空间。"), &a.prefs.ExternalMarkdownSiblings, a.applyExternalFolderPreference)
 	settingsDivider(pal)
 	defaultTitle := !a.prefs.NoDefaultTitle
 	settingsToggleRow(pal, "default-title", i18n.T("新建文档默认使用一级标题"), i18n.T("关闭后新建文档从空正文开始，可直接输入 ## 使用二级或其他级别标题。"), &defaultTitle, func() {

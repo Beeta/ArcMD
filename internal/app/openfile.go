@@ -14,6 +14,12 @@ import (
 // opening a Markdown file never converts it or copies the user's document.
 // shown, when given, is passed on to openAnywhere.
 func (a *App) openSystemFile(file string, shown ...func(*document)) bool {
+	return a.openFileFromFolder(file, nil, shown...)
+}
+
+// A sidebar click keeps its original root, including after a save prompt.
+// Finder opens start a new listing rooted at the selected file's parent.
+func (a *App) openFileFromFolder(file string, folder *externalFolderView, shown ...func(*document)) bool {
 	full, err := filepath.Abs(file)
 	if err == nil {
 		full, err = filepath.EvalSymlinks(full)
@@ -37,7 +43,7 @@ func (a *App) openSystemFile(file string, shown ...func(*document)) bool {
 		a.notify("不支持打开此文件类型：%s", filepath.Base(full))
 		return false
 	}
-	if !a.confirmNavigation(func() { a.openSystemFile(file, shown...) }) {
+	if !a.confirmNavigation(func() { a.openFileFromFolder(file, folder, shown...) }) {
 		return false
 	}
 	target, rel := a.folderSpaceForFile(full)
@@ -58,7 +64,9 @@ func (a *App) openSystemFile(file string, shown ...func(*document)) bool {
 		return false
 	}
 	if a.prefs.ExternalMarkdownSiblings && target.IsExternal() && vault.IsMarkdown(full) {
-		a.showExternalFolder(filepath.Dir(full))
+		if folder == nil || a.externalFolder != folder {
+			a.showExternalFolder(filepath.Dir(full))
+		}
 	} else {
 		a.closeExternalFolder()
 	}
