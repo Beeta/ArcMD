@@ -294,8 +294,8 @@ func (a *App) actions() []action {
 	}
 	cmd(i18n.T("新建空间…"), "", a.newSpaceForm)
 	cmd(i18n.T("打开文件夹作为空间…"), "", a.openFolderAsSpace)
-	if a.visibleExternalFolder(active) != nil {
-		cmd(i18n.T("返回外部空间"), "", a.closeExternalFolder)
+	if label := a.externalFolderSwitchLabel(active); label != "" {
+		cmd(i18n.T(label), "", func() { a.toggleExternalFolder(active) })
 	}
 	label := "打开外部 Markdown 时显示同目录文档"
 	if a.prefs.ExternalMarkdownSiblings {

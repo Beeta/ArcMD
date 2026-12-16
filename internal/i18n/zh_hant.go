@@ -4,9 +4,10 @@ package i18n
 // written in Taiwan, by their Simplified Chinese. A message missing
 // here shows in Simplified Chinese.
 var zhHant = map[string]string{
-	"打开外部 Markdown 时显示同目录文档":                     "開啟外部 Markdown 時顯示同資料夾文件",
-	"只列出同一文件夹中的 Markdown，不含子文件夹。仅打开过的文件会记入外部空间。": "只列出同一資料夾中的 Markdown，不含子資料夾。僅開啟過的檔案會記入外部空間。",
-	"打开外部 Markdown 时仅显示外部空间":                     "開啟外部 Markdown 時僅顯示外部空間",
+	"打开外部 Markdown 时显示同目录文档":                    "開啟外部 Markdown 時顯示同資料夾文件",
+	"列出所在文件夹及所有子文件夹中的 Markdown。仅打开过的文件会记入外部空间。": "列出所在資料夾及所有子資料夾中的 Markdown。僅開啟過的檔案會記入外部空間。",
+	"打开外部 Markdown 时仅显示外部空间":                    "開啟外部 Markdown 時僅顯示外部空間",
+	"返回临时目录":       "返回暫存資料夾",
 	"返回外部空间":       "返回外部空間",
 	"同目录 Markdown": "同資料夾 Markdown",
 	"正在读取同目录文档…":   "正在讀取同資料夾文件…",

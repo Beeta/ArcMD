@@ -738,6 +738,22 @@ func (a *App) spaceColumn(sp *space.Space, isLive func() bool, header, favShown 
 				}
 				build(ts.live)
 			})
+			if sp.IsExternal() {
+				ui.DynamicOn(func() string {
+					a.watchModel()
+					if !isLive() {
+						return ""
+					}
+					return a.externalFolderSwitchLabel(sp)
+				}, func(label string) {
+					if label == "" {
+						return
+					}
+					ui.Row().Style(style.Padding(6, 0), style.NoShrink(true)).Children(func() {
+						a.button("external-folder-switch", i18n.T(label), sbtnGhost, false).OnClick(func() { a.toggleExternalFolder(sp) })
+					})
+				})
+			}
 		})
 	})
 }

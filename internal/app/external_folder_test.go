@@ -61,7 +61,9 @@ func TestExternalFolderSidebar(t *testing.T) {
 		t.Fatal("could not reopen external Markdown")
 	}
 	folder := a.externalFolder
-	if folder == nil || !slices.Equal(folder.names, []string{"第三篇.mdx", "计划.md", "资料.MARKDOWN"}) {
+	if folder == nil || !slices.Equal(folder.rows, []externalFolderRow{
+		{"子目录.md", 0, true}, {filepath.Join("子目录.md", "nested.md"), 1, false}, {"第三篇.mdx", 0, false}, {"计划.md", 0, false}, {"资料.MARKDOWN", 0, false},
+	}) {
 		t.Fatalf("unexpected folder listing: %+v", folder)
 	}
 	tt.Frame()
@@ -80,13 +82,41 @@ func TestExternalFolderSidebar(t *testing.T) {
 		t.Fatal("click should open the sibling without creating a space")
 	}
 	assertSavedExternalCount(t, a, 2)
+	nested := filepath.Join(filepath.Dir(first), "子目录.md", "nested.md")
+	if err := tt.Click("nested.md"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if a.doc.fullPath() != nested || a.externalFolder != folder || !tt.HasText(filepath.Base(sibling)) {
+		t.Fatal("nested document should open without replacing its original tree")
+	}
+	assertSavedExternalCount(t, a, 3)
+	if err := tt.Click(filepath.Base(sibling)); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click("子目录.md"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if tt.HasText("nested.md") {
+		t.Fatal("folder did not collapse")
+	}
 	if err := tt.Click("返回外部空间"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.externalFolder != nil || tt.HasText("同目录 Markdown") || a.doc.fullPath() != sibling {
-		t.Fatal("back should restore the collection without closing the document")
+	if !tt.HasText("返回临时目录") || tt.HasText("同目录 Markdown") || a.doc.fullPath() != sibling {
+		t.Fatal("switch should retain the document and offer the temporary view")
 	}
+	if err := tt.Click("返回临时目录"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText("返回外部空间") || !tt.HasText("同目录 Markdown") || tt.HasText("nested.md") {
+		t.Fatal("switch back should restore the tree and its collapsed state")
+	}
+
 }
 
 func assertSavedExternalCount(t *testing.T, a *App, want int) {
@@ -143,6 +173,15 @@ func TestExternalFolderSnapshot(t *testing.T) {
 	}
 	settle()
 	savePNG(t, filepath.Join(dir, "external-folder.png"), tt)
+	if err := tt.Click("返回外部空间"); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	savePNG(t, filepath.Join(dir, "external-folder-return.png"), tt)
+	if err := tt.Click("返回临时目录"); err != nil {
+		t.Fatal(err)
+	}
+	settle()
 	tt.SetDark(true)
 	theme := space.ThemeOf(a.state.ActiveSpace())
 	theme.Appearance = space.AppearanceDark
