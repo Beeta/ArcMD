@@ -23,7 +23,7 @@ func siblingFixture(t *testing.T) (first, sibling string) {
 	}
 	first = filepath.Join(dir, filepath.Base(first))
 	sibling = filepath.Join(dir, "资料.MARKDOWN")
-	for _, name := range []string{filepath.Base(sibling), "第三篇.mdx", ".hidden.md", "数据.db.md", "notes.txt"} {
+	for _, name := range []string{filepath.Base(sibling), "README.md", "第三篇.mdx", ".hidden.md", "数据.db.md", "notes.txt"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("# 另一篇\n\n第二篇的正文"), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -62,7 +62,7 @@ func TestExternalFolderSidebar(t *testing.T) {
 	}
 	folder := a.externalFolder
 	if folder == nil || !slices.Equal(folder.rows, []externalFolderRow{
-		{"子目录.md", 0, true}, {filepath.Join("子目录.md", "nested.md"), 1, false}, {"第三篇.mdx", 0, false}, {"计划.md", 0, false}, {"资料.MARKDOWN", 0, false},
+		{"子目录.md", 0, true}, {filepath.Join("子目录.md", "nested.md"), 1, false}, {"README.md", 0, false}, {"第三篇.mdx", 0, false}, {"计划.md", 0, false}, {"资料.MARKDOWN", 0, false},
 	}) {
 		t.Fatalf("unexpected folder listing: %+v", folder)
 	}
@@ -71,6 +71,9 @@ func TestExternalFolderSidebar(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText("同目录 Markdown") || !tt.HasText(filepath.Base(sibling)) {
 		t.Fatal("sibling list not visible")
+	}
+	if tt.HasText("nested.md") || folder.visible[0].rel != "子目录.md" {
+		t.Fatal("folders should precede README.md and start collapsed")
 	}
 	assertSavedExternalCount(t, a, 1)
 	count := len(a.state.Spaces)
@@ -83,6 +86,10 @@ func TestExternalFolderSidebar(t *testing.T) {
 	}
 	assertSavedExternalCount(t, a, 2)
 	nested := filepath.Join(filepath.Dir(first), "子目录.md", "nested.md")
+	if err := tt.Click("子目录.md"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
 	if err := tt.Click("nested.md"); err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +123,6 @@ func TestExternalFolderSidebar(t *testing.T) {
 	if !tt.HasText("返回外部空间") || !tt.HasText("同目录 Markdown") || tt.HasText("nested.md") {
 		t.Fatal("switch back should restore the tree and its collapsed state")
 	}
-
 }
 
 func assertSavedExternalCount(t *testing.T, a *App, want int) {

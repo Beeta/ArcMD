@@ -18,7 +18,7 @@ import (
 type externalFolderView struct {
 	dir                           string
 	rows, visible                 []externalFolderRow
-	collapsed                     map[string]bool
+	expanded                      map[string]bool
 	cancel                        context.CancelFunc
 	loading, failed, inCollection bool
 }
@@ -42,6 +42,8 @@ func readExternalMarkdownTree(ctx context.Context, root string) ([]externalFolde
 		if err != nil {
 			return err
 		}
+		// ReadDir sorts by name. Defer files until all sibling directories are emitted.
+		var files []externalFolderRow
 		for _, entry := range entries {
 			name := entry.Name()
 			if strings.HasPrefix(name, ".") || entry.Type()&os.ModeSymlink != 0 {
@@ -62,9 +64,10 @@ func readExternalMarkdownTree(ctx context.Context, root string) ([]externalFolde
 					rows = rows[:start]
 				}
 			} else if entry.Type().IsRegular() && vault.IsMarkdown(name) {
-				rows = append(rows, externalFolderRow{rel, depth, false})
+				files = append(files, externalFolderRow{rel, depth, false})
 			}
 		}
+		rows = append(rows, files...)
 		return nil
 	}
 	err := visit("", 0)
@@ -72,10 +75,6 @@ func readExternalMarkdownTree(ctx context.Context, root string) ([]externalFolde
 }
 
 func (f *externalFolderView) updateVisible() {
-	if len(f.collapsed) == 0 {
-		f.visible = f.rows
-		return
-	}
 	f.visible = nil
 	hiddenBelow := -1
 	for _, row := range f.rows {
@@ -84,7 +83,7 @@ func (f *externalFolderView) updateVisible() {
 		}
 		hiddenBelow = -1
 		f.visible = append(f.visible, row)
-		if row.folder && f.collapsed[row.rel] {
+		if row.folder && !f.expanded[row.rel] {
 			hiddenBelow = row.depth
 		}
 	}
@@ -92,11 +91,11 @@ func (f *externalFolderView) updateVisible() {
 
 func (a *App) showExternalFolder(dir string) {
 	ctx, cancel := context.WithCancel(context.Background())
-	folder := &externalFolderView{dir: dir, loading: true, cancel: cancel, collapsed: make(map[string]bool)}
+	folder := &externalFolderView{dir: dir, loading: true, cancel: cancel, expanded: make(map[string]bool)}
 	if previous := a.externalFolder; previous != nil {
 		previous.cancel()
 		if previous.dir == dir {
-			folder.rows, folder.visible, folder.collapsed = previous.rows, previous.visible, previous.collapsed
+			folder.rows, folder.visible, folder.expanded = previous.rows, previous.visible, previous.expanded
 		}
 	}
 	a.externalFolder = folder
@@ -215,7 +214,7 @@ func (a *App) externalFolderSidebar(sp *space.Space, dir string) {
 				expanded := func() bool {
 					a.watchModel()
 					f := a.externalFolder
-					return f != nil && !f.collapsed[item.rel]
+					return f != nil && f.expanded[item.rel]
 				}
 				selected := func() bool {
 					a.watchModel()
@@ -248,10 +247,10 @@ func (a *App) externalFolderSidebar(sp *space.Space, dir string) {
 				row.OnClick(func() {
 					if f := a.visibleExternalFolder(sp); f != nil && f.dir == dir && !selected() && !a.modalBlocksSidebarKeys() {
 						if item.folder {
-							if f.collapsed[item.rel] {
-								delete(f.collapsed, item.rel)
+							if f.expanded[item.rel] {
+								delete(f.expanded, item.rel)
 							} else {
-								f.collapsed[item.rel] = true
+								f.expanded[item.rel] = true
 							}
 							f.updateVisible()
 							a.modelChanged()
