@@ -2,7 +2,7 @@
 
 ### 未发布
 
-- 新增可选的同目录 Markdown 视图：打开空间外的 Markdown 时可在侧栏浏览所在目录和各级子目录的 Markdown 文件，无需创建空间。
+- 新增可选的同目录 Markdown 视图：打开空间外的 Markdown 时可在侧栏浏览所在目录和各级子目录的 Markdown 文件，文件夹优先显示且默认收起，无需创建空间。
 
 ## 0.9.3
 <!-- arcmd-release: icon=🚀 cover=gradient:dusk -->
